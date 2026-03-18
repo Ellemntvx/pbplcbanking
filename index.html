@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Prudential Bank PLC – Online Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================================================
+   PRUDENTIAL BANK PLC — OFFICIAL BRAND COLOURS
+   Navy #1a1a2e | Gold #c9971c | White #ffffff
+=================================================== */
+:root {
+  --navy:       #1a1a2e;
+  --navy-mid:   #2d2d4e;
+  --gold:       #c9971c;
+  --gold-light: #e8a020;
+  --gold-pale:  #fdf3dc;
+  --gold-thin:  #fef9ec;
+  --white:      #ffffff;
+  --off-white:  #f8f6f0;
+  --gray-light: #ede9df;
+  --gray-mid:   #9e9b94;
+  --gray-dark:  #2a2820;
+  --danger:     #c0392b;
+  --shadow:     0 4px 24px rgba(26,26,46,0.12);
+  --radius:     16px;
+  --radius-sm:  10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--gray-dark);-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px}
+
+/* ── SCREENS ── */
+#login-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:24px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#08081a 0%,#1a1a2e 60%,#12122a 100%);
+}
+#login-screen::before{
+  content:'';position:absolute;top:-120px;right:-120px;
+  width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,151,28,0.22) 0%,transparent 70%);
+}
+#login-screen::after{
+  content:'';position:absolute;bottom:-100px;left:-100px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,151,28,0.12) 0%,transparent 70%);
+}
+#app-screen{display:none;flex-direction:column;min-height:100vh}
+
+/* ── LOGIN CARD ── */
+.login-card{
+  background:#fff;border-radius:24px;padding:40px 32px 36px;
+  width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  z-index:1;position:relative;
+}
+.login-logo-area{text-align:center;margin-bottom:28px}
+.login-logo-icon{
+  width:72px;height:72px;border-radius:18px;
+  background:linear-gradient(135deg,#1a1a2e,#c9971c);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;box-shadow:0 6px 20px rgba(201,151,28,0.35);
+}
+.login-logo-icon svg{width:38px;height:38px;fill:#fff}
+.login-bank-name{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);font-weight:700}
+.login-tagline{font-size:11px;color:var(--gray-mid);margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+.login-divider{display:flex;align-items:center;gap:10px;margin:20px 0}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--gray-light)}
+.login-divider span{font-size:11px;color:var(--gray-mid);white-space:nowrap}
+.form-group{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px;display:block;letter-spacing:0.3px}
+.form-input{
+  width:100%;padding:13px 16px;border-radius:var(--radius-sm);
+  border:1.5px solid #ddd8cc;font-size:15px;font-family:'DM Sans',sans-serif;
+  background:#faf8f4;color:var(--gray-dark);outline:none;
+  transition:border 0.2s,box-shadow 0.2s;
+}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,28,0.15);background:#fff}
+.input-wrap{position:relative}
+.input-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--gray-mid);font-size:16px;user-select:none}
+.btn-login{
+  width:100%;padding:15px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,#c9971c,#e8a020);
+  color:#1a1a2e;font-size:15px;font-weight:700;border:none;
+  cursor:pointer;letter-spacing:0.5px;
+  box-shadow:0 4px 16px rgba(201,151,28,0.4);margin-top:6px;
+  transition:transform 0.15s,opacity 0.15s;
+}
+.btn-login:active{transform:scale(0.98);opacity:0.9}
+.login-links{display:flex;justify-content:space-between;margin-top:16px}
+.login-link{font-size:12px;color:var(--gold);text-decoration:none;font-weight:500}
+.login-security{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--gray-light)}
+.login-security span{font-size:11px;color:var(--gray-mid)}
+.security-dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.err-msg{color:var(--danger);font-size:12px;margin-top:8px;display:none;font-weight:500}
+
+/* ── APP HEADER ── */
+.app-header{
+  background:linear-gradient(135deg,#08081a 0%,#1a1a2e 100%);
+  padding:16px 20px 20px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,0.4);
+}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.header-logo{display:flex;align-items:center;gap:10px}
+.header-logo-icon{width:36px;height:36px;border-radius:10px;background:rgba(201,151,28,0.2);display:flex;align-items:center;justify-content:center}
+.header-logo-icon svg{width:20px;height:20px;fill:#fff}
+.header-bank-name{font-family:'Playfair Display',serif;font-size:16px;color:#fff;font-weight:700;line-height:1.1}
+.header-bank-sub{font-size:10px;color:rgba(255,255,255,0.6);letter-spacing:0.5px}
+.header-actions{display:flex;align-items:center;gap:14px}
+.header-icon-btn{background:rgba(255,255,255,0.12);border:none;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.header-greeting{margin-top:14px}
+.greeting-txt{font-size:13px;color:rgba(255,255,255,0.7)}
+.greeting-name{font-size:17px;font-weight:600;color:#fff;margin-top:2px}
+
+/* ── ACCOUNT CARD ── */
+.account-card-wrap{padding:16px 20px 0}
+.account-card{
+  background:linear-gradient(135deg,#08081a 0%,#1a1a2e 55%,#c9971c 100%);
+  border-radius:20px;padding:22px;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.account-card::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.account-card::after{content:'';position:absolute;bottom:-60px;left:20px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.03)}
+.card-header-row{display:flex;justify-content:space-between;align-items:flex-start}
+.card-acct-type{font-size:10px;color:rgba(255,255,255,0.55);letter-spacing:1px;text-transform:uppercase}
+.card-acct-name{font-size:13px;color:rgba(255,255,255,0.9);font-weight:600;margin-top:2px}
+.card-chip{width:36px;height:28px;background:var(--gold);border-radius:6px;opacity:0.85}
+.card-balance-label{font-size:11px;color:rgba(255,255,255,0.55);margin-top:18px}
+.card-balance{font-size:28px;font-weight:700;color:#fff;margin-top:2px;letter-spacing:-0.5px}
+.card-balance .cents{font-size:16px;font-weight:400;opacity:0.8}
+.card-footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;position:relative;z-index:1}
+.card-acct-number{font-size:13px;color:rgba(255,255,255,0.65);letter-spacing:2px;font-family:monospace}
+.card-sort{text-align:right}
+.card-sort-label{font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px}
+.card-sort-value{font-size:13px;color:rgba(255,255,255,0.85);font-weight:600;margin-top:1px}
+.balance-toggle{background:rgba(255,255,255,0.15);border:none;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px}
+
+/* ── SECTIONS ── */
+.section-header{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 10px}
+.section-title{font-size:15px;font-weight:600;color:var(--navy)}
+.section-link{font-size:12px;color:var(--gold);font-weight:500;cursor:pointer}
+
+/* ── QUICK ACTIONS ── */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 20px}
+.quick-btn{background:#fff;border-radius:14px;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;box-shadow:var(--shadow);border:none;transition:transform 0.15s}
+.quick-btn:active{transform:scale(0.95)}
+.quick-btn-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.quick-btn span{font-size:11px;font-weight:500;color:var(--gray-dark);text-align:center}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--gray-mid);font-weight:500;text-transform:uppercase;letter-spacing:0.4px}
+.stat-value{font-size:18px;font-weight:700;margin-top:4px}
+.stat-value.pos{color:var(--gold)}
+.stat-value.neg{color:var(--danger)}
+.stat-change{font-size:11px;margin-top:3px}
+.stat-change.up{color:var(--gold)}
+.stat-change.down{color:var(--danger)}
+
+/* ── TRANSACTIONS ── */
+.txn-list{padding:0 20px;display:flex;flex-direction:column;gap:8px}
+.txn-item{background:#fff;border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:background 0.15s}
+.txn-item:active{background:var(--gray-light)}
+.txn-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.txn-icon.credit{background:rgba(201,151,28,0.12)}
+.txn-icon.debit{background:rgba(26,26,46,0.07)}
+.txn-info{flex:1;min-width:0}
+.txn-name{font-size:14px;font-weight:600;color:var(--gray-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-date{font-size:11px;color:var(--gray-mid);margin-top:2px}
+.txn-amount{font-size:15px;font-weight:700;white-space:nowrap}
+.txn-amount.credit{color:var(--gold)}
+.txn-amount.debit{color:#8b6914}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  background:#fff;border-top:1px solid var(--gray-light);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  position:sticky;bottom:0;z-index:100;
+  box-shadow:0 -4px 20px rgba(0,0,0,0.07);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-btn{border:none;background:none;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--gray-mid);font-size:18px;transition:color 0.15s}
+.nav-btn span{font-size:10px;font-weight:500}
+.nav-btn.active{color:var(--navy)}
+.nav-btn.active span{color:var(--navy)}
+
+/* ── MODALS ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:24px 24px 0 0;padding:28px 24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:slideUp 0.3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--gray-light);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--gray-mid);margin-bottom:24px}
+.modal-bal-bar{background:var(--gold-pale);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+.modal-bal-bar span:first-child{font-size:12px;color:var(--navy);font-weight:500}
+.modal-bal-bar span:last-child{font-size:16px;font-weight:700;color:var(--navy)}
+.btn-primary{width:100%;padding:15px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--navy),var(--gold));color:#fff;font-size:15px;font-weight:600;border:none;cursor:pointer;margin-top:8px;box-shadow:0 4px 16px rgba(201,151,28,0.3)}
+.btn-secondary{background:var(--gray-light);color:var(--gray-dark);margin-top:10px;box-shadow:none}
+.btn-danger{background:linear-gradient(135deg,#8b0000,var(--danger));margin-top:10px}
+.amount-wrap{position:relative;margin-bottom:18px}
+.currency-pfx{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:700;color:var(--navy)}
+.amount-input{width:100%;padding:16px 16px 16px 38px;border-radius:var(--radius-sm);border:2px solid var(--gold-pale);font-size:24px;font-weight:700;color:var(--navy);background:var(--off-white);outline:none;font-family:'DM Sans',sans-serif}
+.amount-input:focus{border-color:var(--gold);background:#fff}
+.select-input{width:100%;padding:13px 16px;border-radius:var(--radius-sm);border:1.5px solid #ddd8cc;font-size:14px;background:#faf8f4;color:var(--gray-dark);outline:none;font-family:'DM Sans',sans-serif;appearance:none;cursor:pointer}
+.select-input:focus{border-color:var(--gold)}
+.receipt-box{background:var(--off-white);border-radius:var(--radius);padding:20px;margin:16px 0}
+.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--gray-light)}
+.receipt-row:last-child{border-bottom:none}
+.receipt-row span:first-child{font-size:12px;color:var(--gray-mid)}
+.receipt-row span:last-child{font-size:13px;font-weight:600;color:var(--gray-dark)}
+.success-icon{width:72px;height:72px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px}
+
+/* ── TABS ── */
+.tab-bar{display:flex;background:var(--gray-light);border-radius:12px;padding:4px;margin-bottom:20px}
+.tab-btn{flex:1;padding:9px;border:none;border-radius:9px;background:none;font-size:13px;font-weight:500;color:var(--gray-mid);cursor:pointer;transition:all 0.2s}
+.tab-btn.active{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+
+/* ── PAGE CONTENT ── */
+.page-content{flex:1;overflow-y:auto;padding-bottom:80px}
+
+/* ── PROFILE ── */
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--gold));display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto;color:#fff;font-weight:700}
+.profile-info{text-align:center;margin-top:14px}
+.profile-info h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy)}
+.profile-info p{font-size:13px;color:var(--gray-mid);margin-top:4px}
+.profile-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gold-pale);color:#7a5c0a;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:8px}
+.menu-list{display:flex;flex-direction:column;gap:2px}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 16px;background:#fff;border-radius:var(--radius-sm);cursor:pointer;transition:background 0.15s}
+.menu-item:active{background:var(--gray-light)}
+.menu-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.menu-item-text{flex:1}
+.menu-item-text h4{font-size:14px;font-weight:600;color:var(--gray-dark)}
+.menu-item-text p{font-size:11px;color:var(--gray-mid);margin-top:1px}
+.menu-arrow{color:var(--gray-mid);font-size:14px}
+
+/* ── VIRTUAL CARD ── */
+.virtual-card{background:linear-gradient(135deg,#08081a,#1a1a2e);border-radius:18px;padding:22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.4);border:1px solid rgba(201,151,28,0.3)}
+.virtual-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.05)}
+.vc-label{font-size:10px;color:rgba(255,255,255,0.55);letter-spacing:1px;text-transform:uppercase}
+.vc-number{font-size:18px;letter-spacing:3px;margin:16px 0 10px;font-family:monospace}
+.vc-row{display:flex;justify-content:space-between}
+.vc-field label{font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase}
+.vc-field p{font-size:13px;font-weight:600;margin-top:2px}
+.card-network{position:absolute;bottom:18px;right:20px;display:flex}
+.circle-a,.circle-b{width:32px;height:32px;border-radius:50%}
+.circle-a{background:rgba(201,151,28,0.9)}
+.circle-b{background:rgba(232,160,32,0.7);margin-left:-10px}
+
+/* ── MISC ── */
+.month-label{font-size:11px;font-weight:700;color:var(--gray-mid);text-transform:uppercase;letter-spacing:0.6px;padding:12px 0 6px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.green{background:var(--gold-pale);color:#7a5c0a}
+.pill.gold{background:rgba(201,151,28,0.15);color:#7a5c0a}
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--gray-light)}
+.info-row:last-child{border-bottom:none}
+.info-row span:first-child{font-size:12px;color:var(--gray-mid)}
+.info-row span:last-child{font-size:13px;font-weight:600;color:var(--gray-dark)}
+.bene-wrap{padding:0 0 12px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+.bene-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--gold-pale);border-radius:50px;padding:7px 14px 7px 8px;cursor:pointer;margin:4px}
+.bene-chip .chip-av{width:30px;height:30px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy)}
+.bene-chip span{font-size:12px;font-weight:500;color:var(--gray-dark)}
+
+/* ── LOADING / TOAST ── */
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,0.88);z-index:500;display:none;align-items:center;justify-content:center}
+.loading-overlay.show,.loading-overlay[style*="flex"]{display:flex}
+.spinner{width:44px;height:44px;border:4px solid var(--gold-pale);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--navy);color:#fff;border-radius:12px;padding:12px 22px;font-size:13px;font-weight:500;z-index:999;transition:transform 0.3s ease;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:#8b1a1a}
+
+@media(min-width:480px){
+  #app-screen{max-width:480px;margin:0 auto}
+  .bottom-nav{max-width:480px;left:50%;transform:translateX(-50%);border-left:1px solid var(--gray-light);border-right:1px solid var(--gray-light)}
+  .toast{max-width:440px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl"></div>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo-area">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7v2h20V7L12 2zM4 11v6H2v2h20v-2h-2v-6h-2v6h-4v-6h-2v6H8v-6H4z"/></svg>
+      </div>
+      <div class="login-bank-name">PRUDENTIAL BANK PLC</div>
+      <div class="login-tagline">Secure Online Banking</div>
+    </div>
+    <div class="login-divider"><span>Sign in to your account</span></div>
+    <div class="form-group">
+      <label class="form-label">USERNAME / ACCOUNT NUMBER</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="Enter username or account number" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="form-group">
+      <label class="form-label">PASSWORD</label>
+      <div class="input-wrap">
+        <input class="form-input" type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" style="padding-right:46px">
+        <span class="input-icon" id="toggleBtn" onclick="togglePass()">👁</span>
+      </div>
+      <div class="err-msg" id="loginErr"></div>
+    </div>
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">SIGN IN SECURELY →</button>
+    <div class="login-links">
+      <a href="#" class="login-link" onclick="showToast('Reset link sent to your registered email.');return false">Forgot Password?</a>
+      <a href="#" class="login-link" onclick="showToast('Please visit any Prudential Bank branch to register.');return false">New User? Register</a>
+    </div>
+    <div class="login-security">
+      <div class="security-dot"></div>
+      <span>256-bit SSL Encrypted</span>
+      <div class="security-dot"></div>
+      <span>PCI DSS Compliant</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP SCREEN ==================== -->
+<div id="app-screen">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="header-logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7v2h20V7L12 2zM4 11v6H2v2h20v-2h-2v-6h-2v6h-4v-6h-2v6H8v-6H4z"/></svg>
+        </div>
+        <div>
+          <div class="header-bank-name">PRUDENTIAL BANK PLC</div>
+          <div class="header-bank-sub">Business Online Banking</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="header-icon-btn" onclick="openModal('notifModal')">🔔<span class="badge">3</span></button>
+        <button class="header-icon-btn" onclick="showPage('profile')">👤</button>
+      </div>
+    </div>
+    <div class="header-greeting">
+      <div class="greeting-txt" id="greetingTxt">Good day,</div>
+      <div class="greeting-name">Grace Agricultural Farmland</div>
+    </div>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content" id="pageContent">
+
+    <!-- HOME -->
+    <div id="page-home">
+      <div class="account-card-wrap">
+        <div class="account-card">
+          <div class="card-header-row">
+            <div>
+              <div class="card-acct-type">Business Account</div>
+              <div class="card-acct-name">GRACE AGRICULTURAL FARMLAND</div>
+            </div>
+            <div class="card-chip"></div>
+          </div>
+          <div class="card-balance-label">Available Balance</div>
+          <div class="card-balance" id="balanceDisplay">$2,001,000<span class="cents">.78</span></div>
+          <div class="card-footer">
+            <div class="card-acct-number" id="acctNumDisplay">6985 3257 3289 0</div>
+            <div class="card-sort">
+              <div class="card-sort-label">Sort Code</div>
+              <div class="card-sort-value">21-11-90</div>
+            </div>
+            <button class="balance-toggle" onclick="toggleBalance()">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><div class="section-title">Monthly Overview</div><div class="section-link">March 2026</div></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total Income</div><div class="stat-value pos">$124,500</div><div class="stat-change up">↑ 12.4% vs Feb</div></div>
+        <div class="stat-card"><div class="stat-label">Total Spent</div><div class="stat-value neg">$38,200</div><div class="stat-change down">↓ 3.1% vs Feb</div></div>
+      </div>
+
+      <div class="section-header"><div class="section-title">Quick Actions</div></div>
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="openModal('sendModal')"><div class="quick-btn-icon" style="background:rgba(201,151,28,0.13)">💸</div><span>Transfer</span></button>
+        <button class="quick-btn" onclick="openModal('receiveModal')"><div class="quick-btn-icon" style="background:rgba(26,26,46,0.07)">📥</div><span>Receive</span></button>
+        <button class="quick-btn" onclick="openModal('payModal')"><div class="quick-btn-icon" style="background:rgba(201,151,28,0.15)">💳</div><span>Pay Bills</span></button>
+        <button class="quick-btn" onclick="openModal('withdrawModal')"><div class="quick-btn-icon" style="background:var(--gray-light)">🏧</div><span>Withdraw</span></button>
+      </div>
+      <div class="quick-actions" style="margin-top:10px">
+        <button class="quick-btn" onclick="showPage('statements')"><div class="quick-btn-icon" style="background:rgba(201,151,28,0.10)">📄</div><span>Statement</span></button>
+        <button class="quick-btn" onclick="showPage('cards')"><div class="quick-btn-icon" style="background:rgba(26,26,46,0.07)">💳</div><span>Cards</span></button>
+        <button class="quick-btn" onclick="openModal('loanModal')"><div class="quick-btn-icon" style="background:rgba(201,151,28,0.13)">🏦</div><span>Loans</span></button>
+        <button class="quick-btn" onclick="openModal('supportModal')"><div class="quick-btn-icon" style="background:var(--gray-light)">🎧</div><span>Support</span></button>
+      </div>
+
+      <div class="section-header"><div class="section-title">Recent Transactions</div><div class="section-link" onclick="showPage('statements')">See All</div></div>
+      <div class="txn-list" id="homeTxnList"></div>
+      <div style="height:10px"></div>
+    </div>
+
+    <!-- TRANSFER -->
+    <div id="page-transfer" style="display:none;padding:20px">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:6px">Transfer Funds</h2>
+      <p style="font-size:13px;color:var(--gray-mid);margin-bottom:20px">Send money locally or internationally</p>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('local',this)">Local Bank</button>
+        <button class="tab-btn" onclick="switchTab('intl',this)">International</button>
+        <button class="tab-btn" onclick="switchTab('self',this)">Own Account</button>
+      </div>
+      <div id="tab-local">
+        <div class="section-title" style="margin-bottom:10px">Frequent Beneficiaries</div>
+        <div class="bene-wrap">
+          <div class="bene-chip" onclick="fillBene('AgriWorld Ltd','1234567890','AGB Bank')"><div class="chip-av">A</div><span>AgriWorld</span></div>
+          <div class="bene-chip" onclick="fillBene('Farm Supply Co','0987654321','Standard Bank')"><div class="chip-av">F</div><span>FarmSupply</span></div>
+          <div class="bene-chip" onclick="fillBene('Green Harvest','1122334455','Prudential')"><div class="chip-av">G</div><span>GreenHarvest</span></div>
+          <div class="bene-chip" onclick="fillBene('Seed & Soil Inc','5566778899','Eco Bank')"><div class="chip-av">S</div><span>Seed&amp;Soil</span></div>
+        </div>
+        <div class="form-group"><label class="form-label">RECIPIENT NAME</label><input class="form-input" type="text" id="bName" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label">ACCOUNT NUMBER</label><input class="form-input" type="text" id="bAcct" placeholder="Account number" maxlength="13"></div>
+        <div class="form-group"><label class="form-label">BANK NAME</label><select class="select-input" id="bBank"><option>Prudential Bank PLC</option><option>GCB Bank PLC</option><option>Ecobank Ghana</option><option>Stanbic Bank</option><option>Standard Chartered</option><option>Absa Bank</option><option>Fidelity Bank</option><option>Access Bank</option></select></div>
+        <div class="form-group"><label class="form-label">AMOUNT (USD)</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" id="bAmt" placeholder="0.00"></div></div>
+        <div class="form-group"><label class="form-label">REFERENCE</label><input class="form-input" type="text" id="bRef" placeholder="e.g. Invoice payment #001"></div>
+        <button class="btn-primary" onclick="doTransfer()">Proceed to Transfer →</button>
+      </div>
+      <div id="tab-intl" style="display:none">
+        <div class="form-group"><label class="form-label">BENEFICIARY NAME</label><input class="form-input" type="text" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label">COUNTRY</label><select class="select-input"><option>United States</option><option>United Kingdom</option><option>Germany</option><option>Canada</option><option>China</option><option>India</option><option>South Africa</option></select></div>
+        <div class="form-group"><label class="form-label">IBAN / ACCOUNT NUMBER</label><input class="form-input" type="text" placeholder="IBAN or account number"></div>
+        <div class="form-group"><label class="form-label">SWIFT / BIC CODE</label><input class="form-input" type="text" placeholder="Bank SWIFT code"></div>
+        <div class="form-group"><label class="form-label">AMOUNT (USD)</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" placeholder="0.00"></div></div>
+        <button class="btn-primary" onclick="showToast('International transfer initiated. Processing in 1–3 business days.')">Send Internationally →</button>
+      </div>
+      <div id="tab-self" style="display:none">
+        <div class="form-group"><label class="form-label">FROM ACCOUNT</label><select class="select-input"><option>Business Current • 6985325732890</option></select></div>
+        <div class="form-group"><label class="form-label">TO ACCOUNT</label><select class="select-input"><option>Business Savings • 6985325732891</option><option>Fixed Deposit • 6985325732892</option></select></div>
+        <div class="form-group"><label class="form-label">AMOUNT (USD)</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" placeholder="0.00"></div></div>
+        <button class="btn-primary" onclick="showToast('Self-transfer processed successfully!')">Transfer Now →</button>
+      </div>
+    </div>
+
+    <!-- STATEMENTS -->
+    <div id="page-statements" style="display:none;padding:20px">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:12px">Account Statement</h2>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <span class="pill green" style="cursor:pointer" onclick="renderStmt('all')">All</span>
+        <span class="pill" style="background:var(--gray-light);cursor:pointer" onclick="renderStmt('credit')">Credits</span>
+        <span class="pill" style="background:var(--gray-light);cursor:pointer" onclick="renderStmt('debit')">Debits</span>
+        <span class="pill gold" style="cursor:pointer" onclick="showToast('Statement PDF generating… Check your email.')">⬇ Download PDF</span>
+      </div>
+      <div class="modal-bal-bar"><span>Current Balance</span><span>$2,001,000.78</span></div>
+      <div class="txn-list" id="stmtTxnList"></div>
+    </div>
+
+    <!-- CARDS -->
+    <div id="page-cards" style="display:none;padding:20px">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:16px">My Cards</h2>
+      <div class="virtual-card">
+        <div class="vc-label">Business Visa Card</div>
+        <div class="vc-number">6985 3257 3289 0</div>
+        <div class="vc-row">
+          <div class="vc-field"><label>Card Holder</label><p>GRACE AGRIC FARM</p></div>
+          <div class="vc-field"><label>Expiry</label><p>09/29</p></div>
+          <div class="vc-field"><label>CVV</label><p>•••</p></div>
+        </div>
+        <div class="card-network"><div class="circle-a"></div><div class="circle-b"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+        <button class="btn-primary" style="margin:0;padding:12px;font-size:13px" onclick="openModal('freezeModal')">🔒 Freeze Card</button>
+        <button class="btn-primary btn-secondary" style="margin:0;padding:12px;font-size:13px" onclick="showToast('Card limit updated.')">⚙ Set Limits</button>
+      </div>
+      <div style="margin-top:20px">
+        <div class="section-title" style="margin-bottom:12px">Card Details</div>
+        <div class="info-row"><span>Card Type</span><span>Visa Business Debit</span></div>
+        <div class="info-row"><span>Daily Limit</span><span>$50,000.00</span></div>
+        <div class="info-row"><span>Online Transactions</span><span><span class="pill green">Enabled</span></span></div>
+        <div class="info-row"><span>International Payments</span><span><span class="pill green">Enabled</span></span></div>
+        <div class="info-row"><span>Card Status</span><span><span class="pill green">Active</span></span></div>
+        <div class="info-row"><span>Contactless</span><span><span class="pill green">Enabled</span></span></div>
+      </div>
+      <button class="btn-primary" style="margin-top:20px;background:linear-gradient(135deg,var(--navy),var(--gold))" onclick="showToast('Virtual card request submitted! Delivered to your email within 24hrs.')">+ Request Virtual Card</button>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" style="display:none;padding:20px">
+      <div style="text-align:center;padding:20px 0">
+        <div class="profile-avatar">GA</div>
+        <div class="profile-info">
+          <h2>Grace Agricultural Farmland</h2>
+          <p>Account: 6985325732890</p>
+          <p>Sort Code: 21-11-90</p>
+          <div class="profile-badge">🌾 Business Account — Verified</div>
+        </div>
+      </div>
+      <div class="section-title" style="margin-bottom:10px">Account Details</div>
+      <div style="background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:20px">
+        <div class="info-row"><span>Account Name</span><span>Grace Agricultural Farmland</span></div>
+        <div class="info-row"><span>Account Number</span><span>6985325732890</span></div>
+        <div class="info-row"><span>Sort Code</span><span>21-11-90</span></div>
+        <div class="info-row"><span>Account Type</span><span>Business Current</span></div>
+        <div class="info-row"><span>Currency</span><span>USD ($)</span></div>
+        <div class="info-row"><span>Branch</span><span>Prudential Bank HQ</span></div>
+        <div class="info-row"><span>SWIFT Code</span><span>PRUDBKPL</span></div>
+        <div class="info-row"><span>Member Since</span><span>January 2019</span></div>
+      </div>
+      <div class="section-title" style="margin-bottom:10px">Settings</div>
+      <div class="menu-list">
+        <div class="menu-item" onclick="showToast('Opening security settings…')"><div class="menu-icon" style="background:rgba(201,151,28,0.12)">🔐</div><div class="menu-item-text"><h4>Security &amp; PIN</h4><p>Change password, 2FA settings</p></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="showToast('Opening notification preferences…')"><div class="menu-icon" style="background:rgba(201,151,28,0.12)">🔔</div><div class="menu-item-text"><h4>Notifications</h4><p>SMS, email, push alerts</p></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="showToast('Opening beneficiary manager…')"><div class="menu-icon" style="background:rgba(26,26,46,0.07)">👥</div><div class="menu-item-text"><h4>Manage Beneficiaries</h4><p>Add, edit or delete payees</p></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="showToast('Statement download started…')"><div class="menu-icon" style="background:rgba(26,26,46,0.07)">📑</div><div class="menu-item-text"><h4>Download Statement</h4><p>PDF, CSV, XLS formats</p></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" onclick="openModal('supportModal')"><div class="menu-icon" style="background:var(--gray-light)">🎧</div><div class="menu-item-text"><h4>Contact Support</h4><p>24/7 customer care</p></div><div class="menu-arrow">›</div></div>
+        <div class="menu-item" style="margin-top:10px" onclick="doLogout()"><div class="menu-icon" style="background:#fef2f2">🚪</div><div class="menu-item-text"><h4 style="color:#c0392b">Sign Out</h4><p>Log out of online banking</p></div><div class="menu-arrow">›</div></div>
+      </div>
+    </div>
+
+  </div><!-- /page-content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-home"       onclick="showPage('home')">🏠<span>Home</span></button>
+    <button class="nav-btn"        id="nav-transfer"   onclick="showPage('transfer')">💸<span>Transfer</span></button>
+    <button class="nav-btn"        id="nav-statements" onclick="showPage('statements')">📋<span>History</span></button>
+    <button class="nav-btn"        id="nav-cards"      onclick="showPage('cards')">💳<span>Cards</span></button>
+    <button class="nav-btn"        id="nav-profile"    onclick="showPage('profile')">👤<span>Profile</span></button>
+  </div>
+
+</div><!-- /app-screen -->
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- SEND -->
+<div class="modal-backdrop" id="sendModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Send Money</div>
+    <div class="modal-sub">Transfer funds to any bank account</div>
+    <div class="modal-bal-bar"><span>Available Balance</span><span>$2,001,000.78</span></div>
+    <div class="form-group"><label class="form-label">RECIPIENT ACCOUNT</label><input class="form-input" type="text" id="qAcct" placeholder="Account number"></div>
+    <div class="form-group"><label class="form-label">AMOUNT</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" id="qAmt" placeholder="0.00"></div></div>
+    <div class="form-group"><label class="form-label">NOTE (OPTIONAL)</label><input class="form-input" type="text" id="qNote" placeholder="Payment reference"></div>
+    <button class="btn-primary" onclick="quickSend()">Send Money →</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('sendModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="modal-backdrop" id="withdrawModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Withdraw Funds</div>
+    <div class="modal-sub">Request cash withdrawal or ATM access</div>
+    <div class="modal-bal-bar"><span>Available Balance</span><span>$2,001,000.78</span></div>
+    <div class="form-group"><label class="form-label">WITHDRAWAL METHOD</label><select class="select-input" id="wMethod"><option>ATM Cardless Withdrawal</option><option>Branch Counter Withdrawal</option><option>Cheque Withdrawal</option></select></div>
+    <div class="form-group"><label class="form-label">AMOUNT</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" id="wAmt" placeholder="0.00"></div></div>
+    <div class="form-group"><label class="form-label">PURPOSE</label><input class="form-input" type="text" id="wPurpose" placeholder="e.g. Farm supplies purchase"></div>
+    <button class="btn-primary" onclick="doWithdraw()">Generate Withdrawal Code →</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('withdrawModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- RECEIVE -->
+<div class="modal-backdrop" id="receiveModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Receive Money</div>
+    <div class="modal-sub">Share your account details to receive funds</div>
+    <div style="background:var(--off-white);border-radius:var(--radius);padding:20px;margin-bottom:20px">
+      <div style="text-align:center;font-size:60px;margin-bottom:12px">🏦</div>
+      <div class="info-row"><span>Bank Name</span><span>Prudential Bank PLC</span></div>
+      <div class="info-row"><span>Account Name</span><span>Grace Agricultural Farmland</span></div>
+      <div class="info-row"><span>Account Number</span><span>6985325732890</span></div>
+      <div class="info-row"><span>Sort Code</span><span>21-11-90</span></div>
+      <div class="info-row"><span>SWIFT</span><span>PRUDBKPL</span></div>
+    </div>
+    <button class="btn-primary" onclick="showToast('Account details copied to clipboard!');closeModal('receiveModal')">📋 Copy Details</button>
+    <button class="btn-primary btn-secondary" onclick="showToast('QR Code downloaded.')">⬇ Download QR Code</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('receiveModal')">Done</button>
+  </div>
+</div>
+
+<!-- PAY BILLS -->
+<div class="modal-backdrop" id="payModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Pay Bills</div>
+    <div class="modal-sub">Pay utilities, services and more</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">
+      <div onclick="setBiller('Electricity (ECG)')" style="background:rgba(201,151,28,0.13);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">⚡</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">Electricity</div></div>
+      <div onclick="setBiller('Water Supply (GWCL)')" style="background:rgba(201,151,28,0.10);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">💧</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">Water</div></div>
+      <div onclick="setBiller('Internet Service')" style="background:rgba(26,26,46,0.07);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">🌐</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">Internet</div></div>
+      <div onclick="setBiller('Mobile Airtime')" style="background:rgba(201,151,28,0.08);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">📱</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">Airtime</div></div>
+      <div onclick="setBiller('Insurance Premium')" style="background:rgba(201,151,28,0.10);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">🛡</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">Insurance</div></div>
+      <div onclick="setBiller('TV Subscription')" style="background:var(--gray-light);border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer"><div style="font-size:24px">📺</div><div style="font-size:11px;margin-top:6px;font-weight:600;color:var(--gray-dark)">TV/Cable</div></div>
+    </div>
+    <div class="form-group"><label class="form-label">BILLER / SERVICE</label><input class="form-input" type="text" id="billerName" placeholder="Select above or type"></div>
+    <div class="form-group"><label class="form-label">METER / ACCOUNT NUMBER</label><input class="form-input" type="text" id="billerAcct" placeholder="Meter or customer number"></div>
+    <div class="form-group"><label class="form-label">AMOUNT</label><div class="amount-wrap"><span class="currency-pfx">$</span><input class="amount-input" type="number" id="billerAmt" placeholder="0.00"></div></div>
+    <button class="btn-primary" onclick="doBillPay()">Pay Now →</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('payModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- LOANS -->
+<div class="modal-backdrop" id="loanModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Loan Products</div>
+    <div class="modal-sub">Business financing for your farmland operations</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+      <div style="background:var(--gold-pale);border-radius:var(--radius);padding:16px;cursor:pointer" onclick="showToast('Agricultural Loan application initiated. A banker will contact you.')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:700;color:var(--navy);font-size:14px">🌾 Agricultural Business Loan</div><div style="font-size:12px;color:var(--gold);margin-top:3px">Up to $500,000 | 8.5% p.a.</div></div><div style="font-size:20px">›</div>
+        </div>
+      </div>
+      <div style="background:rgba(201,151,28,0.12);border-radius:var(--radius);padding:16px;cursor:pointer" onclick="showToast('Equipment Financing application initiated.')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:700;color:var(--navy);font-size:14px">🚜 Equipment Financing</div><div style="font-size:12px;color:var(--gold);margin-top:3px">Up to $200,000 | 9.0% p.a.</div></div><div style="font-size:20px">›</div>
+        </div>
+      </div>
+      <div style="background:rgba(26,26,46,0.07);border-radius:var(--radius);padding:16px;cursor:pointer" onclick="showToast('Overdraft facility request submitted.')">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:700;color:var(--navy);font-size:14px">🏦 Business Overdraft</div><div style="font-size:12px;color:var(--gold);margin-top:3px">Up to $100,000 | Pre-approved</div></div><div style="font-size:20px">›</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary btn-secondary" onclick="closeModal('loanModal')">Close</button>
+  </div>
+</div>
+
+<!-- FREEZE CARD -->
+<div class="modal-backdrop" id="freezeModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Freeze Card</div>
+    <div class="modal-sub">Temporarily suspend your card to prevent unauthorised use</div>
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:60px">🔒</div>
+      <p style="font-size:14px;color:var(--gray-dark);margin-top:12px">Your card ending in <strong>2890</strong> will be frozen until you unfreeze it.</p>
+    </div>
+    <button class="btn-primary btn-danger" onclick="showToast('Card frozen successfully.');closeModal('freezeModal')">Freeze Card Now</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('freezeModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="modal-backdrop" id="notifModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Notifications</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <div style="background:var(--gold-pale);border-radius:var(--radius-sm);padding:14px 16px;border-left:4px solid var(--gold)">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">Credit Alert: +$45,200.00</div>
+        <div style="font-size:11px;color:var(--gray-mid);margin-top:3px">AgriWorld Ltd payment received • Mar 15, 2026</div>
+      </div>
+      <div style="background:rgba(26,26,46,0.06);border-radius:var(--radius-sm);padding:14px 16px;border-left:4px solid var(--navy-mid)">
+        <div style="font-size:13px;font-weight:600;color:var(--navy)">Debit Alert: -$12,000.00</div>
+        <div style="font-size:11px;color:var(--gray-mid);margin-top:3px">Farm Equipment Services • Mar 12, 2026</div>
+      </div>
+      <div style="background:rgba(201,151,28,0.10);border-radius:var(--radius-sm);padding:14px 16px;border-left:4px solid var(--gold)">
+        <div style="font-size:13px;font-weight:600;color:#7a5c0a">Loan Offer Available</div>
+        <div style="font-size:11px;color:var(--gray-mid);margin-top:3px">Pre-approved $100,000 overdraft facility • Mar 10, 2026</div>
+      </div>
+    </div>
+    <button class="btn-primary btn-secondary" style="margin-top:20px" onclick="closeModal('notifModal')">Mark All Read</button>
+  </div>
+</div>
+
+<!-- SUPPORT -->
+<div class="modal-backdrop" id="supportModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Customer Support</div>
+    <div class="modal-sub">We're here 24/7 to assist you</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+      <div class="menu-item" onclick="showToast('Calling +233 302 669 401…')"><div class="menu-icon" style="background:rgba(201,151,28,0.12)">📞</div><div class="menu-item-text"><h4>Call Centre</h4><p>+233 302 669 401 (24/7)</p></div></div>
+      <div class="menu-item" onclick="showToast('Opening email client…')"><div class="menu-icon" style="background:rgba(201,151,28,0.12)">✉️</div><div class="menu-item-text"><h4>Email Support</h4><p>support@prudentialbank.com.gh</p></div></div>
+      <div class="menu-item" onclick="showToast('Opening live chat…')"><div class="menu-icon" style="background:rgba(26,26,46,0.07)">💬</div><div class="menu-item-text"><h4>Live Chat</h4><p>Average response: 2 minutes</p></div></div>
+      <div class="menu-item" onclick="showToast('Opening branch locator…')"><div class="menu-icon" style="background:var(--gray-light)">📍</div><div class="menu-item-text"><h4>Find a Branch</h4><p>Nearest Prudential Bank branch</p></div></div>
+    </div>
+    <button class="btn-primary btn-secondary" onclick="closeModal('supportModal')">Close</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="modal-backdrop" id="successModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="success-icon">✅</div>
+    <div class="modal-title" style="text-align:center" id="successTitle">Transaction Successful!</div>
+    <div class="modal-sub" style="text-align:center" id="successSub">Your transaction has been processed.</div>
+    <div class="receipt-box" id="receiptContent"></div>
+    <button class="btn-primary" onclick="closeModal('successModal');showToast('Receipt sent to your email.')">Done &amp; Share Receipt</button>
+    <button class="btn-primary btn-secondary" onclick="closeModal('successModal')">Close</button>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT ==================== -->
+<script>
+// ── STATE ──
+var balance = 2001000.78;
+var balVisible = true;
+var txns = [
+  {type:'credit',icon:'🌾',name:'AgriWorld Ltd — Harvest Payment',   date:'Mar 15, 2026',amt:'+$45,200.00'},
+  {type:'debit', icon:'🚜',name:'Farm Equipment Services Ltd',        date:'Mar 12, 2026',amt:'-$12,000.00'},
+  {type:'credit',icon:'🏦',name:'Govt Agricultural Grant',            date:'Mar 10, 2026',amt:'+$80,000.00'},
+  {type:'debit', icon:'💧',name:'Irrigation System Payment',          date:'Mar 8, 2026', amt:'-$6,500.00'},
+  {type:'debit', icon:'⚡',name:'ECG Electricity Bill',               date:'Mar 5, 2026', amt:'-$1,240.00'},
+  {type:'credit',icon:'🌽',name:'Green Valley Produce — Sales',       date:'Mar 3, 2026', amt:'+$28,750.00'},
+  {type:'debit', icon:'🧪',name:'Fertilizer & Pesticides Ltd',        date:'Feb 28, 2026',amt:'-$9,800.00'},
+  {type:'credit',icon:'💰',name:'Seed & Soil Inc — Refund',           date:'Feb 25, 2026',amt:'+$3,400.00'},
+  {type:'debit', icon:'👷',name:'Farm Labour Payroll',                 date:'Feb 22, 2026',amt:'-$18,600.00'},
+  {type:'credit',icon:'📦',name:'Export Proceeds — EU Partner',       date:'Feb 18, 2026',amt:'+$120,000.00'},
+];
+
+// ── LOGIN ──────────────────────────────────────────────
+// Credentials:  grace / farm2024   or   6985325732890 / farm2024
+var CREDS = {
+  'grace'         : 'farm2024',
+  '6985325732890' : 'farm2024',
+  'admin'         : 'admin',
+  'prudential'    : 'bank1234'
+};
+
+function doLogin() {
+  var u   = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+  var p   = (document.getElementById('loginPass').value || '').trim();
+  var err = document.getElementById('loginErr');
+  var btn = document.getElementById('loginBtn');
+
+  err.style.display = 'none';
+
+  if (!u || !p) {
+    err.textContent = '⚠ Please enter your username and password.';
+    err.style.display = 'block';
+    return;
+  }
+
+  if (!CREDS[u] || CREDS[u] !== p) {
+    err.textContent = '⚠ Incorrect username or password. Please try again.';
+    err.style.display = 'block';
+    // Shake animation
+    btn.style.animation = 'none';
+    btn.style.transition = 'transform 0.1s';
+    var s = 0;
+    var shake = setInterval(function(){
+      s++;
+      btn.style.transform = s % 2 === 0 ? 'translateX(6px)' : 'translateX(-6px)';
+      if (s > 5) { clearInterval(shake); btn.style.transform = ''; }
+    }, 60);
+    return;
+  }
+
+  // ── Valid ── show spinner, then reveal app
+  btn.disabled = true;
+  document.getElementById('loadingOverlay').style.display = 'flex';
+
+  setTimeout(function () {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    btn.disabled = false;
+
+    // ── Hide login ──
+    var loginEl = document.getElementById('login-screen');
+    loginEl.style.display = 'none';
+
+    // ── Show app ──
+    var appEl = document.getElementById('app-screen');
+    appEl.style.display = 'flex';
+
+    // Ensure home page is shown
+    showPage('home');
+    setGreeting();
+    renderHome();
+    window.scrollTo(0, 0);
+    showToast('Welcome back! Logged in securely.');
+  }, 1400);
+}
+
+function togglePass() {
+  var f = document.getElementById('loginPass');
+  f.type = f.type === 'password' ? 'text' : 'password';
+}
+
+function doLogout() {
+  if (!confirm('Are you sure you want to sign out?')) return;
+
+  // Hide app
+  document.getElementById('app-screen').style.display = 'none';
+
+  // Reset and show login
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+  document.getElementById('loginBtn').disabled = false;
+
+  var loginEl = document.getElementById('login-screen');
+  loginEl.style.display = 'flex';
+  window.scrollTo(0, 0);
+  showToast('You have been signed out securely.');
+}
+
+// Enter key support
+document.getElementById('loginUser').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+document.getElementById('loginPass').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+
+// ── GREETING ──
+function setGreeting() {
+  var h = new Date().getHours();
+  document.getElementById('greetingTxt').textContent =
+    h < 12 ? 'Good morning,' : h < 17 ? 'Good afternoon,' : 'Good evening,';
+}
+
+// ── PAGE NAVIGATION ──
+function showPage(p) {
+  ['home','transfer','statements','cards','profile'].forEach(function(pg) {
+    document.getElementById('page-'+pg).style.display = 'none';
+    var n = document.getElementById('nav-'+pg);
+    if (n) n.classList.remove('active');
+  });
+  document.getElementById('page-'+p).style.display = 'block';
+  var nav = document.getElementById('nav-'+p);
+  if (nav) nav.classList.add('active');
+  document.getElementById('pageContent').scrollTop = 0;
+  if (p === 'statements') renderStmt('all');
+}
+
+// ── BALANCE TOGGLE ──
+function toggleBalance() {
+  balVisible = !balVisible;
+  document.getElementById('balanceDisplay').innerHTML =
+    balVisible ? '$2,001,000<span class="cents">.78</span>' : '••••••••';
+  document.getElementById('acctNumDisplay').textContent =
+    balVisible ? '6985 3257 3289 0' : '•••• •••• •••• ••••';
+}
+
+// ── RENDER TRANSACTIONS ──
+function renderHome() {
+  var el = document.getElementById('homeTxnList');
+  el.innerHTML = txns.slice(0,5).map(function(t) {
+    return '<div class="txn-item" onclick="showToast(\'Transaction: ' + t.name.replace(/'/g,"\\'") + '\')">'
+      + '<div class="txn-icon ' + t.type + '">' + t.icon + '</div>'
+      + '<div class="txn-info"><div class="txn-name">' + t.name + '</div><div class="txn-date">' + t.date + '</div></div>'
+      + '<div class="txn-amount ' + t.type + '">' + t.amt + '</div></div>';
+  }).join('');
+}
+
+function renderStmt(filter) {
+  var el = document.getElementById('stmtTxnList');
+  var data = filter === 'all' ? txns : txns.filter(function(t){ return t.type === filter; });
+  var html = '', month = '';
+  data.forEach(function(t) {
+    var m = t.date.split(' ').slice(0,2).join(' ');
+    if (m !== month) { month = m; html += '<div class="month-label">' + m + '</div>'; }
+    html += '<div class="txn-item" onclick="showToast(\'Transaction: ' + t.name.replace(/'/g,"\\'") + '\')">'
+      + '<div class="txn-icon ' + t.type + '">' + t.icon + '</div>'
+      + '<div class="txn-info"><div class="txn-name">' + t.name + '</div><div class="txn-date">' + t.date + '</div></div>'
+      + '<div class="txn-amount ' + t.type + '">' + t.amt + '</div></div>';
+  });
+  el.innerHTML = html;
+}
+
+// ── MODALS ──
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(function(m) {
+  m.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// ── TRANSFER ──
+function fillBene(name, acct, bank) {
+  document.getElementById('bName').value = name;
+  document.getElementById('bAcct').value = acct;
+  document.getElementById('bBank').value = bank;
+}
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  ['local','intl','self'].forEach(function(t){
+    document.getElementById('tab-'+t).style.display = t === tab ? 'block' : 'none';
+  });
+}
+function doTransfer() {
+  var name = document.getElementById('bName').value;
+  var acct = document.getElementById('bAcct').value;
+  var amt  = parseFloat(document.getElementById('bAmt').value);
+  if (!name || !acct || !amt) { showToast('Please fill all fields.','err'); return; }
+  if (amt <= 0 || amt > balance) { showToast('Invalid or insufficient amount.','err'); return; }
+  showLoad();
+  setTimeout(function() {
+    hideLoad();
+    var ref = 'PBK' + Date.now().toString().slice(-8);
+    balance -= amt;
+    txns.unshift({type:'debit',icon:'💸',name:'Transfer to '+name,date:'Mar 17, 2026',amt:'-$'+amt.toLocaleString('en-US',{minimumFractionDigits:2})});
+    document.getElementById('successTitle').textContent = 'Transfer Successful!';
+    document.getElementById('successSub').textContent = 'Funds sent to ' + name;
+    document.getElementById('receiptContent').innerHTML =
+      '<div class="receipt-row"><span>Recipient</span><span>'+name+'</span></div>'
+      +'<div class="receipt-row"><span>Account</span><span>'+acct+'</span></div>'
+      +'<div class="receipt-row"><span>Amount</span><span>$'+amt.toLocaleString('en-US',{minimumFractionDigits:2})+'</span></div>'
+      +'<div class="receipt-row"><span>Reference</span><span>'+ref+'</span></div>'
+      +'<div class="receipt-row"><span>Date</span><span>Mar 17, 2026</span></div>'
+      +'<div class="receipt-row"><span>Status</span><span><span class="pill green">Completed</span></span></div>';
+    openModal('successModal');
+    renderHome();
+  }, 1500);
+}
+function quickSend() {
+  var acct = document.getElementById('qAcct').value;
+  var amt  = document.getElementById('qAmt').value;
+  if (!acct || !amt) { showToast('Please fill all fields.','err'); return; }
+  closeModal('sendModal');
+  document.getElementById('bAcct').value = acct;
+  document.getElementById('bAmt').value  = amt;
+  showPage('transfer');
+  showToast('Fields pre-filled. Review and confirm.');
+}
+
+// ── WITHDRAW ──
+function doWithdraw() {
+  var amt = parseFloat(document.getElementById('wAmt').value);
+  if (!amt || amt <= 0) { showToast('Enter a valid amount.','err'); return; }
+  if (amt > balance)    { showToast('Insufficient balance.','err'); return; }
+  showLoad();
+  setTimeout(function() {
+    hideLoad();
+    closeModal('withdrawModal');
+    var code = Math.floor(100000 + Math.random() * 900000);
+    txns.unshift({type:'debit',icon:'🏧',name:'ATM/Branch Withdrawal',date:'Mar 17, 2026',amt:'-$'+amt.toLocaleString('en-US',{minimumFractionDigits:2})});
+    balance -= amt;
+    renderHome();
+    showToast('Withdrawal code: ' + code + ' (valid 30 mins)');
+  }, 1200);
+}
+
+// ── BILLS ──
+function setBiller(name) { document.getElementById('billerName').value = name; }
+function doBillPay() {
+  var biller = document.getElementById('billerName').value;
+  var acct   = document.getElementById('billerAcct').value;
+  var amt    = parseFloat(document.getElementById('billerAmt').value);
+  if (!biller || !acct || !amt) { showToast('Please fill all fields.','err'); return; }
+  showLoad();
+  setTimeout(function() {
+    hideLoad();
+    closeModal('payModal');
+    txns.unshift({type:'debit',icon:'📄',name:'Bill Payment — '+biller,date:'Mar 17, 2026',amt:'-$'+amt.toLocaleString('en-US',{minimumFractionDigits:2})});
+    balance -= amt;
+    renderHome();
+    showToast('Bill payment to ' + biller + ' successful!');
+  }, 1200);
+}
+
+// ── HELPERS ──
+function showLoad() { document.getElementById('loadingOverlay').style.display = 'flex'; }
+function hideLoad() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+function showToast(msg, type) {
+  var t = document.getElementById('toastEl');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+</script>
+</body>
+</html>
